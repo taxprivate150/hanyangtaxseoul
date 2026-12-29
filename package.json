@@ -1,0 +1,1 @@
+{"name":"tax-homepage","private":true,"type":"module","scripts":{"test":"node --test","collect":"node scripts/collect.mjs"}}

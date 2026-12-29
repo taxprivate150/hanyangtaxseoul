@@ -1,0 +1,4 @@
+접수/
+*.zip
+node_modules/
+.env*
