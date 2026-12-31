@@ -4,16 +4,17 @@ on:
   workflow_dispatch:
   push: { branches: [main] }
   # schedule: [{ cron: '17 21 * * *' }] # 한국시간 매일 06:17
-permissions: { contents: write, pages: write, id-token: write }
+permissions: { contents: read }
 concurrency: { group: site, cancel-in-progress: false }
 jobs:
-  site:
+  build:
     runs-on: ubuntu-latest
+    permissions: { contents: write, pages: read }
     env: { HAS_KEY: "${{ secrets.BIZINFO_API_KEY != '' || secrets.DATA_GO_KR_API_KEY != '' }}" }
-    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    outputs: { collect: '${{ steps.collect.outcome }}' }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with: { node-version: 22 }
       - run: npm test
       - id: collect
@@ -29,11 +30,18 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data/programs.json
           git diff --cached --quiet || (git commit -m "공고 목록 갱신" && git push)
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with: { path: site }
+  # 같은 작업에서 바로 배포하면 방금 올린 묶음을 찾지 못할 때가 있어 작업을 나눈다
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
       - id: deploy
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: 수집 실패 알림
-        if: steps.collect.outcome == 'failure'
+        if: needs.build.outputs.collect == 'failure'
         run: echo "::error::공고 수집에 실패했습니다. 직전 목록을 유지했습니다." && exit 1
