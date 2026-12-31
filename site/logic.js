@@ -26,6 +26,28 @@ export function calendar(items, today) {
   });
 }
 
+// 평일인 공휴일과 대체공휴일(월일). 근거: 공휴일에 관한 법률 제2조·제3조, 관공서의 공휴일에 관한 규정 제2조·제3조 (2026-12-31 확인)
+// 선거일과 임시공휴일은 정해지면 해당 연도에 더한다
+const HOLIDAYS = {
+  2026: '0101 0216 0217 0218 0302 0501 0505 0525 0717 0817 0924 0925 1005 1009 1225',
+  2027: '0101 0208 0209 0301 0503 0505 0513 0719 0816 0914 0915 0916 1004 1011 1227',
+  2028: '0126 0127 0128 0301 0501 0502 0505 0606 0717 0815 1002 1003 1004 1005 1009 1225',
+  2029: '0101 0212 0213 0214 0301 0501 0507 0521 0606 0717 0815 0921 0924 1003 1009 1225',
+  2030: '0101 0204 0205 0301 0501 0506 0509 0606 0717 0815 0911 0912 0913 1003 1009 1225',
+  2031: '0101 0122 0123 0124 0303 0501 0505 0528 0606 0717 0815 0930 1001 1002 1003 1009 1225',
+  2032: '0101 0210 0211 0212 0301 0503 0505 0517 0719 0816 0920 0921 1004 1011 1227',
+  2033: '0131 0201 0202 0301 0502 0505 0506 0606 0718 0815 0907 0908 0909 1003 1010 1226',
+  2034: '0220 0221 0301 0501 0505 0525 0606 0717 0815 0926 0927 0928 1003 1009 1225',
+  2035: '0101 0207 0208 0209 0301 0501 0507 0515 0606 0717 0815 0917 0918 1003 1009 1225',
+};
+// 기한이 토·일·공휴일이면 다음 평일로 옮긴다. 근거: 국세기본법 제5조, 지방세기본법 제24조 (2026-12-31 확인)
+export function rollover(date) {
+  if (!HOLIDAYS[date.slice(0, 4)]) return date;
+  const off = d => [0, 6].includes(new Date(d + 'T00:00:00Z').getUTCDay()) || HOLIDAYS[d.slice(0, 4)]?.split(' ').includes(d.slice(5).replace('-', ''));
+  while (off(date)) date = addDays(date, 1);
+  return date;
+}
+
 // 신고기한. 근거: 상속세 및 증여세법 제67조·제68조, 소득세법 제105조 (2026-12-23 확인)
 // kind: 상속 | 증여 | 양도,  opt: { abroad, asset, debt }
 export function deadline(kind, date, opt = {}) {
@@ -37,7 +59,8 @@ export function deadline(kind, date, opt = {}) {
   else if (opt.asset === '국내주식') { m = m <= 6 ? 6 : 12; [months, basis] = [2, '양도일이 속하는 반기의 말일부터 2개월']; }
   else if (opt.debt) [months, basis] = [3, '부담부증여의 양도분은 양도일이 속하는 달의 말일부터 3개월'];
   else [months, basis] = [2, '양도일이 속하는 달의 말일부터 2개월'];
-  return { due: new Date(Date.UTC(y, m + months, 0)).toISOString().slice(0, 10), basis };
+  const base = new Date(Date.UTC(y, m + months, 0)).toISOString().slice(0, 10), due = rollover(base);
+  return due === base ? { due, basis } : { due, base, basis };
 }
 
 // 결산월별 법인 정기 신고 일정(오늘부터 1년, 9건). 근거: 법인세법 제60조·제63조, 지방세법 제103조의23,
@@ -54,7 +77,9 @@ export function corpYear(fy, today) {
     [2, 0, '지급명세서 제출', '이자·배당·기타소득'], [3, 10, '지급명세서 제출', '급여·퇴직금·사업소득'],
   ];
   const y = +today.slice(0, 4);
-  return [y, y + 1].flatMap(yy => RULES.map(([m, day, name, note]) =>
-    ({ date: new Date(Date.UTC(yy, day ? m - 1 : m, day)).toISOString().slice(0, 10), name, note })))
+  return [y - 1, y, y + 1].flatMap(yy => RULES.map(([m, day, name, note]) => {
+    const base = new Date(Date.UTC(yy, day ? m - 1 : m, day)).toISOString().slice(0, 10), date = rollover(base);
+    return date === base ? { date, name, note } : { date, base, name, note };
+  }))
     .filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)).slice(0, RULES.length);
 }

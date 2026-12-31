@@ -85,9 +85,9 @@ test('한쪽 실패·0건·키 없음이면 기존 목록을 보존하고 키를
 
 test('신고기한', () => {
   const d = (...a) => deadline(...a).due;
-  assert.equal(d('상속', '2026-08-15'), '2027-02-28'); assert.equal(d('상속', '2026-02-03'), '2026-08-31');
-  assert.equal(d('상속', '2026-03-31', { abroad: true }), '2026-12-31'); assert.equal(d('증여', '2026-11-30'), '2027-02-28');
+  assert.equal(d('상속', '2026-08-15'), '2027-03-02'); assert.equal(d('상속', '2026-02-03'), '2026-08-31');
+  assert.equal(d('상속', '2026-03-31', { abroad: true }), '2026-12-31'); assert.equal(d('증여', '2026-11-30'), '2027-03-02');
   assert.equal(d('양도', '2027-12-01'), '2028-02-29'); assert.equal(d('양도', '2026-01-10', { asset: '국내주식' }), '2026-08-31');
-  assert.equal(d('양도', '2026-07-01', { asset: '국내주식' }), '2027-02-28'); assert.equal(d('양도', '2026-01-10', { debt: true }), '2026-04-30');
+  assert.equal(d('양도', '2026-07-01', { asset: '국내주식' }), '2027-03-02'); assert.equal(d('양도', '2026-01-10', { debt: true }), '2026-04-30');
   assert.equal(d('양도', '2026-01-10', { asset: '해외주식' }), null); assert.equal(deadline('상속', ''), null);
 });

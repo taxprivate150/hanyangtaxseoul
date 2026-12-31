@@ -36,7 +36,7 @@ svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-l
 .menu small{display:block;font-size:14.5px;line-height:1.6;color:var(--soft);margin-top:8px;transition:color .3s}.menu a:hover{background:var(--deep);color:#fff}.menu a:hover small{color:#c5c9e6}.menu a:hover svg{color:#fff;transform:translateX(4px)}.menu a:first-child{border-radius:var(--r) 0 0 var(--r)}.menu a:last-child{border-radius:0 var(--r) var(--r) 0}
 
 /* 세무사 소개 */
-.me{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px clamp(36px,6vw,88px);align-items:center}.me>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 0;border-radius:var(--r)}.me .acts{margin-top:32px}
+.me{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:40px clamp(36px,6vw,88px);align-items:center}.me>img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:50% 0;border-radius:var(--r)}.me .acts{margin-top:32px}.me .sub{background:var(--mist)}.me .sub svg{width:17px;margin-left:6px;color:var(--blue)}
 .cv{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:36px}.cv h3{font-size:14.5px;color:var(--soft);font-weight:500;padding-bottom:12px;border-bottom:1px solid var(--ink)}.cv li{padding:13px 0;border-bottom:1px solid var(--line);line-height:1.5}
 
 /* 업무: 한 줄에 하나씩 */
@@ -102,7 +102,7 @@ form.ask .trap{position:absolute;left:-9999px;width:1px;height:1px;min-height:0;
 /* 맺음 */
 footer{color:#c3c6e0;font-size:14.5px;line-height:1.95;background:var(--deep) url(img/seoul-night.webp) 50% 0/max(100%,1100px) auto no-repeat}footer .end{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:28px 40px;padding-block:clamp(220px,26vw,400px) 48px;color:#fff;background:linear-gradient(#1a1e4400 20%,#1a1e4466 62%,var(--deep))}
 .end p{font:600 clamp(25px,2.6vw,36px)/1.45 var(--serif);letter-spacing:-.04em}.end>div{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px}.end .tel{font:600 clamp(29px,2.9vw,40px)/1 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.035em;margin:0;font-variant-numeric:tabular-nums}
-.legal{background:var(--deep);padding-block:0 48px;margin-top:-1px}.legal::before{content:"";display:block;border-top:1px solid #ffffff2e;margin-bottom:30px}.legal strong{color:#fff;font:600 18px/1.5 var(--serif)}.legal span{display:inline-block;margin-right:20px;white-space:nowrap}.legal a{text-decoration:underline;text-underline-offset:4px}footer :focus-visible{outline-color:#fff}
+.legal{background:var(--deep);padding-block:0 48px;margin-top:-1px}.legal::before{content:"";display:block;border-top:1px solid #ffffff2e;margin-bottom:30px}.legal strong{color:#fff;font:600 18px/1.5 var(--serif)}.legal span{display:inline-block;margin-right:20px;white-space:nowrap}.legal a{margin-right:20px;text-decoration:underline;text-underline-offset:4px}footer :focus-visible{outline-color:#fff}
 #sms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}#sms .btn{padding:0 12px}#sms .sub{background:var(--mist)}#sms .note{grid-column:1/-1}.agree+.agree{margin-top:10px}
 .policy h1{font-size:clamp(28px,3.2vw,42px)}.policy h2{font:600 19px/1.5 inherit;font-family:inherit;letter-spacing:-.02em;margin:40px 0 8px}.policy p,.policy dl{max-width:44em}.policy dt{font-weight:600;margin-top:18px}.policy p a{text-decoration:underline}
 

@@ -85,7 +85,7 @@ const field = (t, [kind, name, arg]) => {
   if (kind === 'one') return `<fieldset><legend>${name}</legend>${pills('radio', n, arg)}</fieldset>`;
   if (kind === 'many') return `<fieldset class="full"><legend>${name} <small class="opt">해당하는 것 모두</small></legend>${pills('checkbox', n, arg)}</fieldset>`;
   if (kind === 'select') return `<label>${name}<select name="${n}"><option value="">선택해 주세요</option>${arg.map(v => `<option>${v}</option>`).join('')}</select></label>`;
-  return `<label>${name}<input type="${kind}" name="${n}" ${kind === 'date' ? 'max="2099-12-31"' : `placeholder="${arg}"`}></label>`;
+  return `<label>${name}<input type="${kind}" name="${n}" ${kind === 'date' ? 'max="2034-12-31"' : `placeholder="${arg}"`}></label>`;
 };
 $('topics').innerHTML = TOPICS.map(([t, sub], i) => `<label><input type="radio" id="t-${i}" name="상담 분야" value="${t}"><strong>${t}</strong><small>${sub}</small></label>`).join('');
 $('panels').innerHTML = TOPICS.map(([t, , fs]) => `<fieldset class="panel" data-panel="${t}" disabled hidden>${fs.map(f => field(t, f)).join('')}${/세$/.test(t) ? '<p class="due full" role="status" hidden></p>' : ''}</fieldset>`).join('');
@@ -104,7 +104,7 @@ function showDue() {
   box.hidden = !r; if (!r) return;
   const n = r.due && daysLeft(r.due, today);
   const debt = t === '증여세' && v('대출·전세보증금 함께 넘김 (부담부증여)') === '예' ? ' 증여자의 양도소득세 신고도 필요할 수 있습니다.' : '';
-  box.innerHTML = r.due ? `<strong>신고기한 ${r.due.slice(0, 4)}년 ${md(r.due)}</strong> ${n < 0 ? '기한이 지났습니다. 먼저 전화해 주세요.' : n === 0 ? '오늘까지입니다.' : `${n}일 남았습니다.`}<br><small>${r.basis}입니다. 기한일이 토요일, 일요일, 공휴일이면 다음 날로 넘어갑니다. 참고용이며 상담 때 다시 확인해 드립니다.${debt}</small>` : r.basis;
+  box.innerHTML = r.due ? `<strong>신고기한 ${r.due.slice(0, 4)}년 ${md(r.due)}</strong> ${n < 0 ? '기한이 지났습니다. 먼저 전화해 주세요.' : n === 0 ? '오늘까지입니다.' : `${n}일 남았습니다.`}<br><small>${r.basis}${r.base ? `인 ${md(r.base)}이 휴일이라 다음 평일까지` : ''}입니다. 참고용이며 상담 때 다시 확인해 드립니다.${debt}</small>` : r.basis;
 }
 $('ask').addEventListener('change', () => { showPanel(); showDue(); });
 
@@ -130,7 +130,7 @@ addEventListener('scroll', overlay, { passive: true });
 // 신고기한 화면: 법인 정기 신고와 상속·증여·양도를 같은 모양의 목록으로 보여 준다
 const wd = d => '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()];
 const left = d => { const n = daysLeft(d, today); return n < 0 ? '지남' : n === 0 ? '오늘' : `${n}일`; };
-const dueRow = ({ date, name, note }, i) => `<li${i ? '' : ' class="on"'}><time datetime="${date}">${date.replaceAll('-', '.')} <span>${wd(date)}</span></time><p><strong>${name}</strong><span>${note}</span></p><b>${left(date)}</b></li>`;
+const dueRow = ({ date, base, name, note }, i) => `<li${i ? '' : ' class="on"'}><time datetime="${date}">${date.replaceAll('-', '.')} <span>${wd(date)}</span></time><p><strong>${name}</strong><span>${note}${base ? ` · 원래 ${md(base)}` : ''}</span></p><b>${left(date)}</b></li>`;
 $('fy').innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}"${i === 11 ? ' selected' : ''}>${m}</option>`).join('');
 function drawYear() {
   const list = corpYear(+$('fy').value, today), n = daysLeft(list[0].date, today);
@@ -141,7 +141,7 @@ $('fy').addEventListener('change', drawYear); drawYear();
 const ONE = [['양도소득세', '부동산 등', '양도', {}], ['증여세', '증여받은 분이 신고', '증여', {}], ['상속세', '상속인 등이 신고', '상속', {}], ['상속세', '외국에 주소를 둔 경우', '상속', { abroad: true }]];
 function drawOne() {
   const base = $('r-date').value; if (!/^\d{4}-\d{2}-\d{2}$/.test(base) || base < '1950') return;
-  $('rail').innerHTML = ONE.map(([name, note, kind, opt]) => ({ name, note, date: deadline(kind, base, opt).due })).map(dueRow).join('');
+  $('rail').innerHTML = ONE.map(([name, note, kind, opt]) => { const r = deadline(kind, base, opt); return { name, note, date: r.due, base: r.base }; }).map(dueRow).join('');
 }
 $('r-date').value = today; $('r-date').addEventListener('input', drawOne); drawOne();
 const tabs = [...document.querySelectorAll('[role=tab]')];
